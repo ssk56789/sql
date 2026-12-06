@@ -87,7 +87,8 @@ Filter the visits to dates before April 29, 2022. */
 --QUERY 4
 SELECT 
 	customer_id,
-	product_id
+	product_id,
+	market_date
 	,COUNT() OVER(PARTITION BY customer_id,product_id ) as count_per_product_per_customer
 		FROM customer_purchases  
 where  market_date < '2022-04-29'
@@ -113,7 +114,7 @@ Hint: you might need to use INSTR(product_name,'-') to find the hyphens. INSTR w
 select product_name, 
 	Case WHEN substr(product_name,0,INSTR(product_name,'-')) <> ''
 		THEN TRIM(substr(product_name,INSTR(product_name,'-')+1)) 
-		ELSE ''
+		ELSE NULL
 		END as Description 
 
 		from product;
