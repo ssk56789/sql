@@ -23,7 +23,7 @@ Edit the appropriate columns -- you're making two edits -- and the NULL rows wil
 All the other rows will remain the same. */
 --QUERY 1
 SELECT 
-product_name || ', ' || coalesce(product_size,'')|| ' (' ||coalesce(product_qty_type,'') || ')'
+product_name || ', ' || coalesce(product_size,'')|| ' (' ||coalesce(product_qty_type,'unit') || ')'
 FROM product;
 
 
@@ -85,14 +85,13 @@ customer_purchases table that indicates how many different times that customer h
 You can make this a running count by including an ORDER BY in the window function if desired.
 Filter the visits to dates before April 29, 2022. */
 --QUERY 4
-select c.*, x.count_per_product_per_customer FROM
-(
-select customer_id, product_id, count(product_id) as count_per_product_per_customer
-from customer_purchases 
-group by customer_id,product_id
-) x
-INNER JOIN customer_purchases c on x.customer_id = c.customer_id and x.product_id = c.product_id
-where  c.market_date < '2022-04-29';
+SELECT 
+	customer_id,
+	product_id
+	,COUNT() OVER(PARTITION BY customer_id,product_id ) as count_per_product_per_customer
+		FROM customer_purchases  
+where  market_date < '2022-04-29'
+order by customer_id;
 
 
 
