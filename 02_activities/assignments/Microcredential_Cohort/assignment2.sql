@@ -177,26 +177,26 @@ How many customers are there (y).
 Before your final group by you should have the product of those two queries (x*y).  */
 --QUERY 8
 
-SELECT
-vendor_name
-,product_id
-,sum(total_price) as money_made
-FROM (
-	SELECT DISTINCT
-	vendor_name
-	,product_id
-	,original_price*5 as total_price
-	,customer_id
-	FROM vendor_inventory as vi
-	INNER JOIN vendor as v
-		ON vi.vendor_id = v.vendor_id
-	CROSS JOIN (
-		SELECT DISTINCT
-		customer_id
-		FROM customer 
-	) as c
+;WITH count_of_customers AS
+(
+select count(customer_id) as cust_count  from customer
 )
-GROUP by vendor_name, product_id;
+--select * from count_of_customers
+,Vendor_Product AS
+(
+select vendor_name,product_name , original_price
+from vendor_inventory vi
+INNER JOIN vendor v on v.vendor_id=vi.vendor_id
+INNER JOIN product p on p.product_id=vi.product_id
+group by vendor_name,product_name
+) 
+--select * from Vendor_Product
+select vendor_name,product_name,original_price*cust_count*5 as revenue_per_product
+from 
+count_of_customers
+CROSS JOIN
+Vendor_Product
+group by vendor_name,product_name;
 
 
 
