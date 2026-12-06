@@ -111,7 +111,7 @@ Remove any trailing or leading whitespaces. Don't just use a case statement for 
 
 Hint: you might need to use INSTR(product_name,'-') to find the hyphens. INSTR will help split the column. */
 --QUERY 5
-select *, 
+select product_name, 
 	Case WHEN substr(product_name,0,INSTR(product_name,'-')) <> ''
 		THEN TRIM(substr(product_name,INSTR(product_name,'-')+1)) 
 		ELSE ''
@@ -176,12 +176,6 @@ Think a bit about the row counts: how many distinct vendors, product names are t
 How many customers are there (y). 
 Before your final group by you should have the product of those two queries (x*y).  */
 --QUERY 8
-select vendor_name,product_name,original_price*cust_count*5 as revenue_per_product
-from 
-count_of_customers
-CROSS JOIN
-Vendor_Product
-group by vendor_name,product_name
 
 SELECT
 vendor_name
