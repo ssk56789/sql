@@ -263,11 +263,9 @@ DROP TABLE IF EXISTS temp.product_quantity;
 	CREATE TEMP TABLE product_quantity AS	
 	with vi_quantity as
 	(
-	SELECT product_id,SUM(QUANTITY) as total_quantity
-	FROM vendor_inventory
- 	GROUP BY product_id
+	select DISTINCT product_id, max(market_date),quantity from vendor_inventory group by product_id
 	)
-	select tpu.product_id,coalesce(total_quantity,'0') as final_quantity from temp.product_units tpu LEFT OUTER JOIN vi_quantity on tpu.product_id=vi_quantity.product_id;
+	select tpu.product_id,coalesce(quantity,'0') as final_quantity from temp.product_units tpu LEFT OUTER JOIN vi_quantity on tpu.product_id=vi_quantity.product_id;
 	
 	
 	UPDATE temp.product_units
